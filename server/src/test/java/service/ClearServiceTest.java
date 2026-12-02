@@ -11,9 +11,9 @@ import server.service.ClearService;
 public class ClearServiceTest {
     @Test
     public void clearAllDAO() throws DataAccessException {
-        UserDAO users = new InMemoryUserDAO();
-        GameDAO games = new InMemoryGameDAO();
-        AuthDAO auths = new InMemoryAuthDAO();
+        UserDAO users = new InCompUserDAO();
+        GameDAO games = new InCompGameDAO();
+        AuthDAO auths = new InCompAuthDAO();
 
         users.createUser(new UserData("jane", "12345", "j@byu.edu"));
         auths.createAuth(new AuthData("29e8di", "jane"));
@@ -25,7 +25,7 @@ public class ClearServiceTest {
 
     @Test
     public void testDataAccessExceptionClear() {
-        ClearService service = new ClearService(new InMemoryUserDAO(), new InMemoryGameDAO(), new InMemoryAuthDAO());
+        ClearService service = new ClearService(new InCompUserDAO(), new InCompGameDAO(), new InCompAuthDAO());
         Assertions.assertDoesNotThrow(service::clear);
     }
 }

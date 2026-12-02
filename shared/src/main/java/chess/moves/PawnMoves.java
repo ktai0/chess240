@@ -77,7 +77,6 @@ public class PawnMoves implements PieceMovesRule {
         return moves;
     }
 
-    // Helper method to handle standard moves vs. promotion moves
     private void addMoveOrPromotions(ChessPosition start, ChessPosition end, boolean isPromotion, Collection<ChessMove> moves) {
         if (isPromotion) {
             moves.add(new ChessMove(start, end, ChessPiece.PieceType.QUEEN));

@@ -4,10 +4,13 @@ import dataaccess.*;
 import model.AuthData;
 import model.UserData;
 import model.request.LoginRequest;
+import model.request.LogoutRequest;
 import model.request.RegisterRequest;
 import model.result.LoginResult;
+import model.result.LogoutResult;
 import model.result.RegisterResult;
 
+import java.nio.channels.UnsupportedAddressTypeException;
 import java.util.UUID;
 
 public class UserService {
@@ -44,13 +47,28 @@ public class UserService {
         }
 
         UserData user = userDAO.getUser(request.username);
-
         String authToken = UUID.randomUUID().toString();
         authDAO.createAuth(new AuthData(authToken, user.username()));
 
-        if (!userDAO.getUser(request.username).equals(request.username)){
-            throw new UnauthException("Error: Incorrect user data");
+        UserData storedUser = userDAO.getUser(request.username);
+
+        if (!storedUser.username().equals(request.username) || !storedUser.password().equals(request.password)){
+            throw new UnauthException("Error: unauthorised");
         }
         return new LoginResult(request.username, authToken);
+    }
+
+    public LogoutResult logout(LogoutRequest request) throws DataAccessException, UnauthException, InvalidRequestException {
+        //edge cases -> no auth, auth tokens dont match, auth doesnt exist
+        if (request.auth == null){
+            throw new UnauthException("Error: unauthorized");
+        }
+        // get and delete authToken
+        if (authDAO.getAuth(request.auth) == null){
+            throw new InvalidRequestException("Error: Invalid request");
+        }else {
+            authDAO.delete(request.auth);
+        }
+        return null;
     }
 }

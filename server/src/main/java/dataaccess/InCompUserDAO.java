@@ -5,7 +5,7 @@ import model.UserData;
 import java.util.HashMap;
 import java.util.Map;
 
-public class InMemoryUserDAO implements UserDAO {
+public class InCompUserDAO implements UserDAO {
     private final Map<String, UserData> users = new HashMap<>();
 
     @Override
