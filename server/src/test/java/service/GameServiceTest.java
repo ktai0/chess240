@@ -5,35 +5,9 @@ import model.GameData;
 import model.request.*;
 import model.result.*;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import server.service.GameService;
-import server.service.UserService;
 
-public class GameServiceTest {
-    AuthDAO authDAO = new InCompAuthDAO();
-    UserDAO userDAO = new InCompUserDAO();
-    GameDAO gameDAO = new InCompGameDAO();
-
-    UserService userService = new UserService(userDAO, gameDAO, authDAO);
-    GameService gameService = new GameService(userDAO, gameDAO, authDAO);
-
-    private RegisterResult createUser() throws InvalidRequestException, DataAccessException, AlreadyTakenException {
-        RegisterRequest registerRequest = new RegisterRequest("jane", "12345", "j@byu.edu");
-        return userService.register(registerRequest);
-    }
-
-    private LoginResult loginUser() throws InvalidRequestException, DataAccessException, UnauthException {
-        LoginRequest loginRequest = new LoginRequest("jane", "12345");
-        return userService.login(loginRequest);
-    }
-
-    @BeforeEach
-    public void clearBeforeEach() throws Exception {
-        authDAO.clear();
-        userDAO.clear();
-        gameDAO.clear();
-    }
+public class GameServiceTest extends TestSetUp{
 
     @Test
     public void listGamesSuccess() throws Exception {

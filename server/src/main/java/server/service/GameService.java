@@ -32,7 +32,8 @@ public class GameService {
         return new ListGameResult(games);
     }
 
-    public CreateGameResult createGame(CreateGameRequest request, String authToken) throws UnauthException, DataAccessException, InvalidRequestException {
+    public CreateGameResult createGame(CreateGameRequest request, String authToken)
+            throws UnauthException, DataAccessException, InvalidRequestException {
         if (authDAO.getAuth(authToken) == null) {
             throw new UnauthException("Error: unauthorized");
         }
@@ -44,7 +45,8 @@ public class GameService {
         return new CreateGameResult(newGame.gameID());
     }
 
-    public JoinGameResult joinGame(JoinGameRequest request, String authToken) throws UnauthException, DataAccessException, InvalidRequestException, AlreadyTakenException {
+    public JoinGameResult joinGame(JoinGameRequest request, String authToken)
+            throws UnauthException, DataAccessException, InvalidRequestException, AlreadyTakenException {
         AuthData auth = authDAO.getAuth(authToken);
         if (auth == null) {
             throw new UnauthException("Error: unauthorised");
