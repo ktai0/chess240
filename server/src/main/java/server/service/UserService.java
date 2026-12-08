@@ -21,7 +21,6 @@ public class UserService {
         this.authDAO = authDAO;
         this.gameDAO = gameDAO;
     }
-
     public RegisterResult register(RegisterRequest request) throws DataAccessException, InvalidRequestException, AlreadyTakenException {
         if (request.username == null || request.password == null || request.email == null) {
             throw new InvalidRequestException("Error: missing information");
