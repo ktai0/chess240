@@ -24,7 +24,7 @@ public class Server {
         GameDAO gameDAO = new InCompGameDAO();
         AuthDAO authDAO = new InCompAuthDAO();
 
-        ClearService clearService = new ClearService(userDAO,gameDAO, authDAO);
+        ClearService clearService = new ClearService(userDAO, gameDAO, authDAO);
         ClearHandler clearHandler = new ClearHandler(clearService);
 
         UserService userService = new UserService(userDAO, gameDAO, authDAO);
@@ -37,12 +37,12 @@ public class Server {
                 RegisterRequest request = GSON.fromJson(ctx.body(), RegisterRequest.class);
                 RegisterResult result = userService.register(request);
                 ctx.status(200).result(GSON.toJson(result));
-            } catch(AlreadyTakenException e) {
+            } catch (AlreadyTakenException e) {
                 ctx.status(403).result(GSON.toJson(Map.of("message", "Error: already taken")));
-            } catch (InvalidRequestException e){
+            } catch (InvalidRequestException e) {
                 ctx.status(400).result(GSON.toJson(Map.of("message", "Error: bad request")));
-            } catch (DataAccessException e){
-                ctx.status(500).result(GSON.toJson(Map.of("message","Error: Database down")));
+            } catch (DataAccessException e) {
+                ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database down")));
             }
         });
 
@@ -51,16 +51,16 @@ public class Server {
                 LoginRequest request = GSON.fromJson(ctx.body(), LoginRequest.class);
                 LoginResult result = userService.login(request);
                 ctx.status(200).result(GSON.toJson(result));
-            } catch (InvalidRequestException e){
+            } catch (InvalidRequestException e) {
                 ctx.status(400).result(GSON.toJson(Map.of("message", "Error: bad request")));
-            } catch (DataAccessException e){
-                ctx.status(500).result(GSON.toJson(Map.of("message","Error: Database down")));
-            } catch (UnauthException e){
+            } catch (DataAccessException e) {
+                ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database down")));
+            } catch (UnauthException e) {
                 ctx.status(401).result(GSON.toJson(Map.of("message", "Error: unauthorized")));
             }
         });
 
-        javalin.delete("/session",ctx -> {
+        javalin.delete("/session", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
                 LogoutResult result = userService.logout(authToken);
@@ -73,7 +73,7 @@ public class Server {
 
         });
 
-        javalin.get("/game",ctx -> {
+        javalin.get("/game", ctx -> {
             try {
                 String request = ctx.header("authorization");
                 ListGameResult result = gameService.listGame(request);
@@ -85,7 +85,7 @@ public class Server {
             }
         });
 
-        javalin.post("/game",ctx -> {
+        javalin.post("/game", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
                 CreateGameRequest gameName = GSON.fromJson(ctx.body(), CreateGameRequest.class);
@@ -100,7 +100,7 @@ public class Server {
             }
         });
 
-        javalin.put("/game",ctx -> {
+        javalin.put("/game", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
                 JoinGameRequest request = GSON.fromJson(ctx.body(), JoinGameRequest.class);

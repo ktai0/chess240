@@ -14,12 +14,12 @@ public class InCompUserDAO implements UserDAO {
     }
 
     @Override
-    public UserData getUser(String username){
+    public UserData getUser(String username) {
         return users.get(username);
     }
 
     @Override
-    public void createUser(UserData userData){
+    public void createUser(UserData userData) {
         users.put(userData.username(), userData);
     }
 }

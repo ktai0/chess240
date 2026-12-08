@@ -6,7 +6,7 @@ import server.service.ClearService;
 
 public record ClearHandler(ClearService clearService
 ) {
-    public void clear(Context ctx) throws DataAccessException{
+    public void clear(Context ctx) throws DataAccessException {
         clearService.clear();
         ctx.status(200);
         ctx.contentType("application/json");

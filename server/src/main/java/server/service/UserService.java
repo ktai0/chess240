@@ -26,8 +26,8 @@ public class UserService {
         if (request.username == null || request.password == null || request.email == null) {
             throw new InvalidRequestException("Error: missing information");
         }
-        if(userDAO.getUser(request.username) != null ){
-            throw new AlreadyTakenException ("Error: already taken");
+        if (userDAO.getUser(request.username) != null) {
+            throw new AlreadyTakenException("Error: already taken");
         }
         UserData user = new UserData(request.username, request.password, request.email);
         userDAO.createUser(user);
@@ -38,17 +38,17 @@ public class UserService {
         return new RegisterResult(request.username, authToken);
     }
 
-    public LoginResult login(LoginRequest request) throws DataAccessException,InvalidRequestException, UnauthException {
+    public LoginResult login(LoginRequest request) throws DataAccessException, InvalidRequestException, UnauthException {
         //edge cases -> no password
-        if (request.username == null|| request.password == null){
+        if (request.username == null || request.password == null) {
             throw new InvalidRequestException("Error: missing information");
         }
 
         UserData user = userDAO.getUser(request.username);
-        if (user == null){
+        if (user == null) {
             throw new UnauthException("Error: unauthorised");
         }
-        if(!user.password().equals(request.password)){
+        if (!user.password().equals(request.password)) {
             throw new UnauthException("Error: unauthorised");
         }
         String authToken = UUID.randomUUID().toString();
@@ -59,13 +59,13 @@ public class UserService {
 
     public LogoutResult logout(String authToken) throws DataAccessException, UnauthException, InvalidRequestException {
         //edge cases -> no auth, auth tokens dont match, auth doesnt exist
-        if (authToken == null){
+        if (authToken == null) {
             throw new UnauthException("Error: unauthorized");
         }
         // get and delete authToken
-        if (authDAO.getAuth(authToken) == null){
+        if (authDAO.getAuth(authToken) == null) {
             throw new UnauthException("Error: unauthorised");
-        }else {
+        } else {
             authDAO.delete(authToken);
         }
         return new LogoutResult();

@@ -1,4 +1,5 @@
 package dataaccess;
+
 import chess.ChessGame;
 import model.GameData;
 
@@ -6,9 +7,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-public class InCompGameDAO implements GameDAO{
+public class InCompGameDAO implements GameDAO {
     private final Map<Integer, GameData> games = new HashMap<>();
     private int gameCounter = 1234;
+
     @Override
     public void clear() {
         games.clear();
@@ -16,7 +18,7 @@ public class InCompGameDAO implements GameDAO{
     }
 
     @Override
-    public Collection<GameData> listGames(){
+    public Collection<GameData> listGames() {
         return games.values();
     }
 
@@ -27,13 +29,14 @@ public class InCompGameDAO implements GameDAO{
         games.put(gameCounter, newGame);
         return newGame;
     }
+
     @Override
     public GameData joinGame(int gameID) {
         return games.get(gameID);
     }
 
     @Override
-    public void joinedGame(GameData gameData) throws DataAccessException{
-        games.put(gameData.gameID(),gameData);
+    public void joinedGame(GameData gameData) throws DataAccessException {
+        games.put(gameData.gameID(), gameData);
     }
 }

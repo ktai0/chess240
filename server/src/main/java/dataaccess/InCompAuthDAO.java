@@ -14,13 +14,17 @@ public class InCompAuthDAO implements AuthDAO {
     }
 
     @Override
-    public void delete(String authToken) {auth.remove(authToken);}
+    public void delete(String authToken) {
+        auth.remove(authToken);
+    }
 
     @Override
-    public AuthData getAuth(String authToken){ return auth.get(authToken);}
+    public AuthData getAuth(String authToken) {
+        return auth.get(authToken);
+    }
 
     @Override
-    public void createAuth(AuthData authData){
+    public void createAuth(AuthData authData) {
         auth.put(authData.authToken(), authData);
     }
 }
