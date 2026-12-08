@@ -4,9 +4,11 @@ import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import dataaccess.DatabaseManager;
 import dataaccess.UserDAO;
+import model.UserData;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UserSQL implements UserDAO {
@@ -40,9 +42,30 @@ public class UserSQL implements UserDAO {
             throw new DataAccessException("Error: " + e.getMessage(), e);
         }
     }
-    //return gameID
-    //clear
-    //store games
-    //joinedGame
-    //getUser, getAuth
+    //getUser
+    @Override
+    public UserData getUser(String username) throws DataAccessException {
+        String sql = """
+                SELECT username, password, email
+                FROM user
+                WHERE username = ?
+                """;
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setString(1, username);
+            try (ResultSet resultSet = preparedStatement.executeQuery()){
+                if (resultSet.next()) {
+                    return new UserData(
+                            resultSet.getString("username"),
+                            resultSet.getString("password"),
+                            resultSet.getString("email"));
+                }
+                return null;
+            }
+        }catch (SQLException e){
+            throw new DataAccessException("Error: " + e.getMessage(), e);
+        }
+    }
+
+    //Create User
 }
