@@ -3,6 +3,10 @@ package server.service;
 import dataaccess.*;
 import model.AuthData;
 import model.GameData;
+import model.request.CreateGameRequest;
+import model.request.JoinGameRequest;
+import model.result.CreateGameResult;
+import model.result.JoinGameResult;
 import model.result.ListGameResult;
 
 import java.util.Collection;
@@ -27,4 +31,48 @@ public class GameService {
         return new ListGameResult(games);
     }
 
+    public CreateGameResult createGame(CreateGameRequest request, String authToken) throws UnauthException, DataAccessException, InvalidRequestException {
+        if (authDAO.getAuth(authToken) ==null){
+            throw new UnauthException("Error: unauthorised");
+        }
+        if (request.gameName == null) {
+            throw new InvalidRequestException("Error: missing information");
+        }
+        GameData newGame = gameDAO.createGame(request.gameName);
+
+        return new CreateGameResult(newGame.gameID());
+    }
+    public JoinGameResult joinGame(JoinGameRequest request, String authToken) throws UnauthException, DataAccessException, InvalidRequestException, AlreadyTakenException{
+        AuthData auth = authDAO.getAuth(authToken);
+        if (auth ==null){
+            throw new UnauthException("Error: unauthorised");
+        }
+        if ( request.gameID <= 0 || request.playerColor == null) {
+            throw new InvalidRequestException("Error: Bad Request");
+        }
+        if (!request.playerColor.equals("WHITE") && !request.playerColor.equals("BLACK")) {
+            throw new InvalidRequestException("Error: Bad Request");
+        }
+
+        GameData game = gameDAO.joinGame(request.gameID);
+        if (game == null){
+            throw new InvalidRequestException("Error: bad request");
+        }
+        GameData joinedGame;
+        if (request.playerColor.equals("WHITE")) {
+            if (game.whiteUsername() != null) {
+                throw new AlreadyTakenException("Error: Already Taken");
+            }
+
+            joinedGame = new GameData(game.gameID(), auth.username(), game.blackUsername(), game.gameName(), game.game());
+        }else {
+            if (game.blackUsername() != null) {
+                throw new AlreadyTakenException("Error: already taken");
+            }
+            joinedGame = new GameData(game.gameID(), game.whiteUsername(), auth.username(), game.gameName(), game.game());
+        }
+        gameDAO.joinedGame(joinedGame);
+
+        return new JoinGameResult();
+    }
 }

@@ -4,13 +4,11 @@ import dataaccess.*;
 import model.AuthData;
 import model.UserData;
 import model.request.LoginRequest;
-import model.request.LogoutRequest;
 import model.request.RegisterRequest;
 import model.result.LoginResult;
 import model.result.LogoutResult;
 import model.result.RegisterResult;
 
-import java.nio.channels.UnsupportedAddressTypeException;
 import java.util.UUID;
 
 public class UserService {
@@ -47,28 +45,29 @@ public class UserService {
         }
 
         UserData user = userDAO.getUser(request.username);
+        if (user == null){
+            throw new UnauthException("Error: unauthorised");
+        }
+        if(!user.password().equals(request.password)){
+            throw new UnauthException("Error: unauthorised");
+        }
         String authToken = UUID.randomUUID().toString();
         authDAO.createAuth(new AuthData(authToken, user.username()));
 
-        UserData storedUser = userDAO.getUser(request.username);
-
-        if (!storedUser.username().equals(request.username) || !storedUser.password().equals(request.password)){
-            throw new UnauthException("Error: unauthorised");
-        }
         return new LoginResult(request.username, authToken);
     }
 
-    public LogoutResult logout(LogoutRequest request) throws DataAccessException, UnauthException, InvalidRequestException {
+    public LogoutResult logout(String authToken) throws DataAccessException, UnauthException, InvalidRequestException {
         //edge cases -> no auth, auth tokens dont match, auth doesnt exist
-        if (request.auth == null){
+        if (authToken == null){
             throw new UnauthException("Error: unauthorized");
         }
         // get and delete authToken
-        if (authDAO.getAuth(request.auth) == null){
-            throw new InvalidRequestException("Error: Invalid request");
+        if (authDAO.getAuth(authToken) == null){
+            throw new UnauthException("Error: unauthorised");
         }else {
-            authDAO.delete(request.auth);
+            authDAO.delete(authToken);
         }
-        return null;
+        return new LogoutResult();
     }
 }

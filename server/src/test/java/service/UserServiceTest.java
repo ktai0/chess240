@@ -5,28 +5,27 @@ import model.request.LoginRequest;
 import model.request.LogoutRequest;
 import model.request.RegisterRequest;
 import model.result.LoginResult;
-import model.result.LogoutResult;
 import model.result.RegisterResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import server.service.GameService;
 import server.service.UserService;
 
-public class UnitTests {
-
+public class UserServiceTest {
     AuthDAO authDAO = new InCompAuthDAO();
     UserDAO userDAO = new InCompUserDAO();
     GameDAO gameDAO = new InCompGameDAO();
-    UserService service = new UserService(userDAO, gameDAO, authDAO);
 
+    UserService userService = new UserService(userDAO, gameDAO, authDAO);
+    GameService gameService = new GameService(userDAO, gameDAO, authDAO);
     private RegisterResult createUser() throws InvalidRequestException, DataAccessException, AlreadyTakenException {
         RegisterRequest registerRequest = new RegisterRequest("jane", "12345", "j@byu.edu");
-        return service.register(registerRequest);
+        return userService.register(registerRequest);
     }
-
     private LoginResult loginUser() throws InvalidRequestException, DataAccessException, UnauthException {
         LoginRequest loginRequest = new LoginRequest("jane", "12345");
-        return service.login(loginRequest);
+        return userService.login(loginRequest);
     }
 
     @BeforeEach
@@ -38,7 +37,6 @@ public class UnitTests {
     @Test
     public void registerSuccess() throws Exception{
         RegisterResult result = createUser();
-        //assert equals
         Assertions.assertEquals("jane", result.username());
         Assertions.assertNotNull(result.authToken());
     }
@@ -46,19 +44,15 @@ public class UnitTests {
     public void alreadyTaken() throws Exception{
         RegisterResult result = createUser();
         //register with same username
-        //assert equals
         RegisterRequest request = new RegisterRequest("jane", "12345", "j@byu.edu");
-
-        Assertions.assertThrows(AlreadyTakenException.class, () ->service.register(request));
+        Assertions.assertThrows(AlreadyTakenException.class, () ->userService.register(request));
     }
     @Test
     public void registerNullInfo() throws Exception{
         RegisterResult result = createUser();
         //register with missing userdata
-        //assert equals
         RegisterRequest request = new RegisterRequest("jane", "12345", null);
-
-        Assertions.assertThrows(InvalidRequestException.class, () ->service.register(request));
+        Assertions.assertThrows(InvalidRequestException.class, () ->userService.register(request));
     }
     @Test
     public void loginSuccess() throws Exception{
@@ -74,16 +68,14 @@ public class UnitTests {
         RegisterResult registerResult = createUser();
         //register with incorrect password
         LoginRequest loginRequest = new LoginRequest("jane", "23456");
-        //assert equals
-        Assertions.assertThrows(UnauthException.class, () ->service.login(loginRequest));
+        Assertions.assertThrows(UnauthException.class, () ->userService.login(loginRequest));
     }
     @Test
     public void loginNullInfo() throws Exception{
         RegisterResult registerResult = createUser();
         //login with missing userdata
         LoginRequest loginRequest = new LoginRequest(null, "23456");
-        //assert equals
-        Assertions.assertThrows(InvalidRequestException.class, () ->service.login(loginRequest));
+        Assertions.assertThrows(InvalidRequestException.class, () ->userService.login(loginRequest));
     }
     @Test
     public void logoutSuccess() throws Exception{
@@ -94,8 +86,7 @@ public class UnitTests {
         //retrieve the authToken
         LogoutRequest logoutRequest = new LogoutRequest(result.authToken());
         //logout
-        service.logout(logoutRequest);
-        //assert
+        userService.logout(logoutRequest.auth);
         Assertions.assertNull(authDAO.getAuth(result.authToken()));
     }
     @Test
@@ -104,8 +95,7 @@ public class UnitTests {
         createUser();
         loginUser();
         LogoutRequest logoutRequest = new LogoutRequest(null);
-
-        Assertions.assertThrows(UnauthException.class, () ->service.logout(logoutRequest));
+        Assertions.assertThrows(UnauthException.class, () ->userService.logout(logoutRequest.auth));
     }
     @Test
     public void logoutUnauth() throws Exception{
@@ -113,17 +103,6 @@ public class UnitTests {
         createUser();
         loginUser();
         LogoutRequest logoutRequest = new LogoutRequest("abacd");
-
-        Assertions.assertThrows(InvalidRequestException.class, () ->service.logout(logoutRequest));
+        Assertions.assertThrows(UnauthException.class, () ->userService.logout(logoutRequest.auth));
     }
-//    @Test
-//    public void listGamesSuccess() throws Exception{
-//        //send in authToken
-//        createUser();
-//        loginUser();
-//
-//        //get list of Games
-//        //assert true
-//    }
-
 }
