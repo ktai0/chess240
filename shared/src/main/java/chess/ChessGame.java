@@ -160,31 +160,13 @@ public class ChessGame {
             for (int col = 1; col <=8; col++){
                 ChessPosition pos = new ChessPosition (row, col);
                 ChessPiece pieceAtPos  = board.getPiece(pos);
-                if (pieceAtPos  != null && pieceAtPos.getTeamColor() == teamColor && pieceAtPos.getPieceType() == ChessPiece.PieceType.KING){
+                if (pieceAtPos  != null && pieceAtPos.getTeamColor() == teamColor
+                        && pieceAtPos.getPieceType() == ChessPiece.PieceType.KING){
                     kingPos = pos;
                 }
             }
         }
-
-        //check if any enemy piece can reach the king
-            //iterate through the board to find all enemy pieces
-        for (int row =1; row <= 8; row ++){
-            for (int col = 1; col <=8; col++){
-                ChessPosition pos = new ChessPosition (row, col);
-                ChessPiece pieceAtPos = board.getPiece(pos);
-                if (pieceAtPos != null && pieceAtPos.getTeamColor() != teamColor){
-                    //get all the moves for that enemy piece
-                    Collection<ChessMove> moves = pieceAtPos.pieceMoves (board, pos);
-                    for (ChessMove move: moves){
-                        //check if the end point hits the king
-                        if (move.getEndPosition().equals(kingPos)){
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
+        return isSquareAttacked(kingPos, teamColor);
     }
 
     /**
