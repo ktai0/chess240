@@ -14,7 +14,7 @@ public class UserSQLTest {
     private UserSQL userSQL;
 
     public UserData createUser() throws Exception {
-        UserData user = new UserData("jane","12345", "j@byu.edu");
+        UserData user = new UserData("jane", "12345", "j@byu.edu");
         userSQL.createUser(user);
         return user;
     }
@@ -62,6 +62,10 @@ public class UserSQLTest {
             }
         }
     }
-//    @Test
-//    public void createUser
+
+    @Test
+    public void createUserFail() throws Exception {
+        UserData user = new UserData(null, "12345", "j@byu.edu");
+        Assertions.assertThrows(DataAccessException.class,() -> userSQL.createUser(user));
+    }
 }
