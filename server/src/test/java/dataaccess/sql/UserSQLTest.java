@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
 public class UserSQLTest {
     private UserSQL userSQL;
 
@@ -34,11 +38,29 @@ public class UserSQLTest {
     }
 
     @Test
+    public void getUserFail() throws Exception {
+        UserData user = createUser();
+        //find userData with false username
+        UserData result = userSQL.getUser("john");
+        Assertions.assertNull(result);
+    }
+
+    @Test
     public void createUserSuccess() throws Exception {
         //create UserData and SQL
+        UserData user = createUser();
         //find userData through sql
-        //assert
-
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement
+                     ("SELECT username, password, email FROM user WHERE username = ? ")) {
+            preparedStatement.setString(1, user.username());
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                Assertions.assertTrue(resultSet.next());
+                Assertions.assertEquals(user.username(), resultSet.getString("username"));
+                Assertions.assertEquals(user.password(), resultSet.getString("password"));
+                Assertions.assertEquals(user.email(), resultSet.getString("email"));
+            }
+        }
     }
 //    @Test
 //    public void createUser
