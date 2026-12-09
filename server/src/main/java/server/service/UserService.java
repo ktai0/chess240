@@ -8,6 +8,7 @@ import model.request.RegisterRequest;
 import model.result.LoginResult;
 import model.result.LogoutResult;
 import model.result.RegisterResult;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.UUID;
 
@@ -28,7 +29,8 @@ public class UserService {
         if (userDAO.getUser(request.username) != null) {
             throw new AlreadyTakenException("Error: already taken");
         }
-        UserData user = new UserData(request.username, request.password, request.email);
+        String hash = BCrypt.hashpw(request.password, BCrypt.gensalt());
+        UserData user = new UserData(request.username, hash, request.email);
         userDAO.createUser(user);
 
         String authToken = UUID.randomUUID().toString();
@@ -47,7 +49,7 @@ public class UserService {
         if (user == null) {
             throw new UnauthException("Error: unauthorised");
         }
-        if (!user.password().equals(request.password)) {
+        if (!BCrypt.checkpw(request.password, user.password())) {
             throw new UnauthException("Error: unauthorised");
         }
         String authToken = UUID.randomUUID().toString();

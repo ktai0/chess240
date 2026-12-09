@@ -1,6 +1,5 @@
 package dataaccess.sql;
 
-import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import dataaccess.DatabaseManager;
 import dataaccess.UserDAO;
@@ -12,8 +11,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class UserSQL implements UserDAO {
-    private static final Gson GSON = new Gson();
-
     //create relations
     public UserSQL() throws DataAccessException {
         DatabaseManager.createDatabase();
@@ -62,10 +59,26 @@ public class UserSQL implements UserDAO {
                 }
                 return null;
             }
-        }catch (SQLException e){
+        } catch (SQLException e){
             throw new DataAccessException("Error: " + e.getMessage(), e);
         }
     }
 
     //Create User
+    @Override
+    public void createUser(UserData userData) throws DataAccessException {
+        String sql = """
+                INSERT INTO user (username, password, email)
+                VALUES (?,?,?)
+                """;
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setString(1, userData.username());
+            preparedStatement.setString(2, userData.password());
+            preparedStatement.setString(3, userData.email());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e){
+            throw new DataAccessException("Error: " + e.getMessage(), e);
+        }
+    }
 }
