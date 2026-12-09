@@ -6,9 +6,9 @@ import io.javalin.*;
 import model.request.*;
 import model.result.*;
 import server.handler.ClearHandler;
-import server.service.ClearService;
-import server.service.GameService;
-import server.service.UserService;
+import service.ClearService;
+import service.GameService;
+import service.UserService;
 
 import java.util.Map;
 

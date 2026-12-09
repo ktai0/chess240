@@ -5,7 +5,6 @@ import model.AuthData;
 import model.UserData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import server.service.ClearService;
 
 
 public class ClearServiceTest {

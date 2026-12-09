@@ -2,7 +2,7 @@ package server.handler;
 
 import dataaccess.DataAccessException;
 import io.javalin.http.Context;
-import server.service.ClearService;
+import service.ClearService;
 
 public record ClearHandler(ClearService clearService
 ) {

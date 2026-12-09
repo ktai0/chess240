@@ -6,8 +6,6 @@ import model.request.RegisterRequest;
 import model.result.LoginResult;
 import model.result.RegisterResult;
 import org.junit.jupiter.api.BeforeEach;
-import server.service.GameService;
-import server.service.UserService;
 
 public abstract class TestSetUp {
     protected AuthDAO authDAO = new InCompAuthDAO();
