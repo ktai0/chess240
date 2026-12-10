@@ -3,6 +3,7 @@ package dataaccess.sql;
 import chess.ChessGame;
 import dataaccess.*;
 import model.GameData;
+import org.jetbrains.annotations.TestOnly;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,13 @@ public class GameSQLTest {
         Assertions.assertDoesNotThrow(() -> gameSQL.listGames());
     }
 
+    @Test
+    public void listGameFail() throws Exception {
+        //don't create games -> call list games -> assert none
+        Collection<GameData> games = gameSQL.listGames();
+        Assertions.assertEquals(0, games.size());
+    }
+
     //create game
     @Test
     public void createGameSuccess() throws Exception{
@@ -58,6 +66,12 @@ public class GameSQLTest {
         Assertions.assertNotNull(result);
         Assertions.assertEquals("game1", result.gameName());
         Assertions.assertDoesNotThrow(() -> gameSQL.createGame(game.gameName()));
+    }
+
+    @Test
+    public void createGamesNull() throws Exception {
+        //create null game, assert throws
+        Assertions.assertThrows(DataAccessException.class, ()->gameSQL.createGame(null));
     }
     //join game
     @Test
@@ -71,6 +85,15 @@ public class GameSQLTest {
         Assertions.assertEquals(game.gameName(), result.gameName());
         Assertions.assertDoesNotThrow(() -> gameSQL.joinGame(game.gameID()));
     }
+
+    @Test
+    public void joinGameUnauth() throws Exception {
+        //create game, login with invalid gameID, assert
+        createGame(1234, "john",
+                "sarah", "game1", new ChessGame());
+        GameData join = gameSQL.joinGame(0);
+        Assertions.assertNull(join);
+    }
     //joined game
     @Test
     public void joinedGameSuccess() throws Exception {
@@ -83,5 +106,16 @@ public class GameSQLTest {
         GameData result = gameSQL.joinGame(game.gameID());
         Assertions.assertEquals("john", result.whiteUsername());
         Assertions.assertNull(result.blackUsername());
+    }
+
+    @Test
+    public void joinedGameInvalid() throws Exception{
+        //update Nonexistent game -> join nonexistent game -> assert
+        GameData noExist = new GameData(0, "john",
+                "sarah", "noExist", new ChessGame());
+        gameSQL.joinedGame(noExist);
+        Assertions.assertNull(gameSQL.joinGame(noExist.gameID()));
+        Collection<GameData> games = gameSQL.listGames();
+        Assertions.assertEquals(0, games.size());
     }
 }
