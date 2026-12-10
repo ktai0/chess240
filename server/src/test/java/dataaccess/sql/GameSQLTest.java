@@ -1,0 +1,87 @@
+package dataaccess.sql;
+
+import chess.ChessGame;
+import dataaccess.*;
+import model.GameData;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Collection;
+
+public class GameSQLTest {
+    private GameSQL gameSQL;
+
+    public GameData createGame(int gameID, String whiteUsername,
+                               String blackUsername, String gameName, ChessGame newGame ) throws Exception {
+        GameData game = new GameData(gameID, whiteUsername, blackUsername, gameName, newGame);
+        return gameSQL.createGame(game.gameName());
+    }
+
+    @BeforeEach
+    public void clearBeforeEach() throws Exception {
+        //new userSQL
+        gameSQL = new GameSQL();
+        gameSQL.clear();
+    }
+
+    //clear
+    @Test
+    public void clear() throws Exception {
+        GameData game = createGame(1234,"john",
+                "white","game1", new ChessGame());
+        Assertions.assertFalse(gameSQL.listGames().isEmpty());
+        gameSQL.clear();
+        Assertions.assertTrue(gameSQL.listGames().isEmpty());
+    }
+
+    //list game
+    @Test
+    public void listGameSuccess() throws Exception {
+        //create games -> call list games -> assert
+        createGame(1234, "john",
+                "Sarah", "game1", new ChessGame());
+        createGame(1235, "jo",
+                "Sara", "game2", new ChessGame());
+        Collection<GameData> games = gameSQL.listGames();
+        Assertions.assertEquals(2, games.size());
+        Assertions.assertDoesNotThrow(() -> gameSQL.listGames());
+    }
+
+    //create game
+    @Test
+    public void createGameSuccess() throws Exception{
+        //create games -> join the game to make sure possible -> assert
+        GameData game = createGame(1234, "john",
+                "Sarah", "game1", new ChessGame());
+        GameData result = gameSQL.joinGame(game.gameID());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals("game1", result.gameName());
+        Assertions.assertDoesNotThrow(() -> gameSQL.createGame(game.gameName()));
+    }
+    //join game
+    @Test
+    public void joinGameSuccess() throws Exception {
+        //create game -> call join game -> assertions
+        GameData game = createGame(1234, "john",
+                "Sarah", "game1", new ChessGame());
+        GameData result = gameSQL.joinGame(game.gameID());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(game.gameID(), result.gameID());
+        Assertions.assertEquals(game.gameName(), result.gameName());
+        Assertions.assertDoesNotThrow(() -> gameSQL.joinGame(game.gameID()));
+    }
+    //joined game
+    @Test
+    public void joinedGameSuccess() throws Exception {
+        //create game shells, join with username, assert
+        GameData game = createGame(1234, null,
+                null, "game1", new ChessGame());
+        GameData joined = new GameData(game.gameID(), "john",
+                null, game.gameName(), game.game());
+        gameSQL.joinedGame(joined);
+        GameData result = gameSQL.joinGame(game.gameID());
+        Assertions.assertEquals("john", result.whiteUsername());
+        Assertions.assertNull(result.blackUsername());
+    }
+}

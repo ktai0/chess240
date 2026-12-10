@@ -27,6 +27,14 @@ public class UserSQLTest {
     }
 
     @Test
+    public void clear() throws Exception {
+        UserData user = createUser();
+        Assertions. assertNotNull(userSQL.getUser(user.username()));
+        userSQL.clear();
+        Assertions.assertNull(userSQL.getUser(user.username()));
+    }
+
+    @Test
     public void getUserSuccess() throws Exception {
         //create UserData and SQL
         UserData user = createUser();

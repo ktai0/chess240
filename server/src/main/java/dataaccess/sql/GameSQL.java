@@ -80,15 +80,13 @@ public class GameSQL implements GameDAO {
             preparedStatement.setString(1, gameName);
             preparedStatement.setString(2, GSON.toJson(game));
             preparedStatement.executeUpdate();
-
-            var resultSet = preparedStatement.getGeneratedKeys();
-            var id = 0;
-            if (resultSet.next()){
-                id = resultSet.getInt(1);
+            try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
+                if (resultSet.next()) {
+                    int id = resultSet.getInt(1);
+                    return new GameData(id, null, null, gameName, game);
+                }
+                throw new DataAccessException("Error: gameID failure");
             }
-            resultSet.close();
-
-            return game;
         } catch (SQLException e){
             throw new DataAccessException("Error: " + e.getMessage(), e);
         }
@@ -130,7 +128,7 @@ public class GameSQL implements GameDAO {
             preparedStatement.setInt(4, game.gameID());
             preparedStatement.executeUpdate();
     } catch (SQLException e){
-            throw new DataAccessException(("Error: " + e.getMessage(), e);
+            throw new DataAccessException("Error: " + e.getMessage(), e);
         }
     }
 }
