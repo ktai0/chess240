@@ -2,10 +2,12 @@ package server;
 
 import com.google.gson.Gson;
 import dataaccess.*;
+import dataaccess.sql.AuthSQL;
+import dataaccess.sql.GameSQL;
+import dataaccess.sql.UserSQL;
 import io.javalin.*;
 import model.request.*;
 import model.result.*;
-import server.handler.ClearHandler;
 import service.ClearService;
 import service.GameService;
 import service.UserService;
@@ -20,17 +22,29 @@ public class Server {
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
-        UserDAO userDAO = new InCompUserDAO();
-        GameDAO gameDAO = new InCompGameDAO();
-        AuthDAO authDAO = new InCompAuthDAO();
+        UserDAO userDAO;
+        GameDAO gameDAO;
+        AuthDAO authDAO;
+        try {
+            userDAO = new UserSQL();
+            gameDAO = new GameSQL();
+            authDAO = new AuthSQL();
+        } catch (DataAccessException e){
+            throw new RuntimeException("Error", e);
+        }
 
         ClearService clearService = new ClearService(userDAO, gameDAO, authDAO);
-        ClearHandler clearHandler = new ClearHandler(clearService);
-
         UserService userService = new UserService(userDAO, gameDAO, authDAO);
         GameService gameService = new GameService(userDAO, gameDAO, authDAO);
 
-        javalin.delete("/db", clearHandler::clear);
+        javalin.delete("/db", ctx ->{
+            try{
+                clearService.clear();
+                ctx.status(200).result("{}");
+            } catch (DataAccessException e) {
+                ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database error")));
+            }
+        });
         javalin.post("/user", ctx -> {
             //ctx body (as a class)-> register request class ->
             try {
