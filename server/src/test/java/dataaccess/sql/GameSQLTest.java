@@ -3,7 +3,6 @@ package dataaccess.sql;
 import chess.ChessGame;
 import dataaccess.*;
 import model.GameData;
-import org.jetbrains.annotations.TestOnly;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -88,7 +87,7 @@ public class GameSQLTest {
 
     @Test
     public void joinGameUnauth() throws Exception {
-        //create game, login with invalid gameID, assert
+        //create game, join with invalid gameID, assert
         createGame(1234, "john",
                 "sarah", "game1", new ChessGame());
         GameData join = gameSQL.joinGame(0);
