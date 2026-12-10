@@ -1,9 +1,12 @@
 package service;
 
+import model.request.CreateGameRequest;
+import model.request.JoinGameRequest;
+import model.result.CreateGameResult;
+import model.result.ListGameResult;
+import model.result.RegisterResult;
 import dataaccess.*;
 import model.GameData;
-import model.request.*;
-import model.result.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

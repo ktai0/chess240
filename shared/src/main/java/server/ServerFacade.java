@@ -1,0 +1,80 @@
+package server;
+
+import com.google.gson.Gson;
+import exception.ResponseException;
+import model.request.RegisterRequest;
+import model.result.LoginResult;
+import model.result.RegisterResult;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class ServerFacade {
+//    public Pet rescuePet(Pet pet) throws ResponseException {
+//        var request = buildRequest("POST", "/pet", pet);
+//        var response = sendRequest(request);
+//        return handleResponse(response, Pet.class);
+//    }
+    private static final Gson GSON = new Gson();
+    private final HttpClient client = HttpClient.newHttpClient();
+    private final String serverUrl;
+
+    public ServerFacade(String url) {
+        serverUrl = url;
+    }
+
+    public RegisterResult register(String username, String password, String email) throws ResponseException{
+        //turn into json ->build http request -> send -> get response ->manage errors
+        String body = GSON.toJson(new RegisterRequest(username, password, email));
+        HttpRequest request = buildRequest("/db","POST",body);
+        HttpResponse<String> response = sendRequest(request);
+        return null;
+
+    }
+
+    private HttpRequest buildRequest(String path, String method, Object body) {
+        var request = HttpRequest.newBuilder()
+                .uri(URI.create(serverUrl + path))
+                .method(method, buildRequestBody(body));
+        if (body != null) {
+            request.setHeader("Content-Type", "application/json");
+        }
+        return request.build();
+    }
+    private HttpRequest.BodyPublisher buildRequestBody(Object request) {
+        if (request != null) {
+            return HttpRequest.BodyPublishers.ofString(new Gson().toJson(request));
+        } else {
+            return HttpRequest.BodyPublishers.noBody();
+        }
+    }
+    private HttpResponse<String> sendRequest(HttpRequest request) throws ResponseException {
+        try {
+            return client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception ex) {
+            throw new ResponseException(ResponseException.Code.ServerError, ex.getMessage());
+        }
+    }
+    private <T> T handleResponse(HttpResponse<String> response, Class<T> responseClass) throws ResponseException {
+        var status = response.statusCode();
+        if (status/100 ==2) {
+            throw errorFrom(response);
+        }
+        if (responseClass != null) {
+            return new Gson().fromJson(response.body(), responseClass);
+        }
+
+        return null;
+    }
+    private ResponseException errorFrom(HttpResponse<String> response) {
+        var status = response.statusCode();
+        try {
+            return ResponseException.fromJson(response.body());
+        } catch (RuntimeException ignored) {
+            return new ResponseException(ResponseException.fromHttpStatusCode(status), "other failure: " + status);
+        }
+    }
+
+}

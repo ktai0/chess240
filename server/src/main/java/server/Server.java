@@ -1,13 +1,15 @@
 package server;
 
+import model.request.CreateGameRequest;
+import model.request.JoinGameRequest;
+import model.request.LoginRequest;
+import model.request.RegisterRequest;
 import com.google.gson.Gson;
 import dataaccess.*;
 import dataaccess.sql.AuthSQL;
 import dataaccess.sql.GameSQL;
 import dataaccess.sql.UserSQL;
 import io.javalin.*;
-import model.request.*;
-import model.result.*;
 import service.ClearService;
 import service.GameService;
 import service.UserService;
