@@ -3,10 +3,13 @@ package dataaccess.sql;
 import chess.ChessGame;
 import dataaccess.*;
 import model.GameData;
+import model.UserData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.util.Collection;
 
 public class GameSQLTest {
@@ -116,5 +119,21 @@ public class GameSQLTest {
         Assertions.assertNull(gameSQL.joinGame(noExist.gameID()));
         Collection<GameData> games = gameSQL.listGames();
         Assertions.assertEquals(0, games.size());
+    }
+
+    @Test
+    public void databaseError() throws Exception {
+        //drop auth table -> call each method -> assert
+        GameData game = createGame(1234, null,
+                null, "game1", new ChessGame());
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement("DROP TABLE games")) {
+            preparedStatement.executeUpdate();
+        }
+        Assertions.assertThrows(DataAccessException.class, () -> gameSQL.clear());
+        Assertions.assertThrows(DataAccessException.class, () -> gameSQL.createGame(game.gameName()));
+        Assertions.assertThrows(DataAccessException.class, () -> gameSQL.listGames());
+        Assertions.assertThrows(DataAccessException.class, () -> gameSQL.joinGame(game.gameID()));
+        Assertions.assertThrows(DataAccessException.class, () -> gameSQL.joinedGame(game));
     }
 }

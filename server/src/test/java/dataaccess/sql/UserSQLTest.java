@@ -76,4 +76,17 @@ public class UserSQLTest {
         UserData user = new UserData(null, "12345", "j@byu.edu");
         Assertions.assertThrows(DataAccessException.class,() -> userSQL.createUser(user));
     }
+
+    @Test
+    public void databaseError() throws Exception {
+        //drop auth table -> call each method -> assert
+        UserData user = createUser();
+        try (Connection connection = DatabaseManager.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement("DROP TABLE user")) {
+            preparedStatement.executeUpdate();
+        }
+        Assertions.assertThrows(DataAccessException.class, () -> userSQL.clear());
+        Assertions.assertThrows(DataAccessException.class, () -> userSQL.createUser(user));
+        Assertions.assertThrows(DataAccessException.class, () -> userSQL.getUser(user.username()));
+    }
 }
