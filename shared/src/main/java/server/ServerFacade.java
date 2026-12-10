@@ -2,6 +2,7 @@ package server;
 
 import com.google.gson.Gson;
 import exception.ResponseException;
+import model.request.LoginRequest;
 import model.request.RegisterRequest;
 import model.result.LoginResult;
 import model.result.RegisterResult;
@@ -12,11 +13,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 public class ServerFacade {
-//    public Pet rescuePet(Pet pet) throws ResponseException {
-//        var request = buildRequest("POST", "/pet", pet);
-//        var response = sendRequest(request);
-//        return handleResponse(response, Pet.class);
-//    }
     private static final Gson GSON = new Gson();
     private final HttpClient client = HttpClient.newHttpClient();
     private final String serverUrl;
@@ -31,7 +27,13 @@ public class ServerFacade {
         HttpRequest request = buildRequest("/db","POST",body);
         HttpResponse<String> response = sendRequest(request);
         return null;
+    }
 
+    public LoginResult login(String username, String password) throws ResponseException{
+        String body = GSON.toJson(new LoginRequest(username, password));
+        HttpRequest request = buildRequest("/session","POST",body);
+        HttpResponse<String> response = sendRequest(request);
+        return handleResponse(response, LoginResult.class) ;
     }
 
     private HttpRequest buildRequest(String path, String method, Object body) {
@@ -59,7 +61,7 @@ public class ServerFacade {
     }
     private <T> T handleResponse(HttpResponse<String> response, Class<T> responseClass) throws ResponseException {
         var status = response.statusCode();
-        if (status/100 ==2) {
+        if (status/100 != 2) {
             throw errorFrom(response);
         }
         if (responseClass != null) {

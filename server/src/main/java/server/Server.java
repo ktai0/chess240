@@ -10,6 +10,7 @@ import dataaccess.sql.AuthSQL;
 import dataaccess.sql.GameSQL;
 import dataaccess.sql.UserSQL;
 import io.javalin.*;
+import model.result.*;
 import service.ClearService;
 import service.GameService;
 import service.UserService;
