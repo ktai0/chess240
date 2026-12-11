@@ -52,12 +52,12 @@ public class ServerFacade {
         return handleResponse(response, CreateGameResult.class) ;
     }
 
-//    public JoinGameResult joinGame(String authToken){
-//        String body = GSON.toJson(new JoinGameRequest(null, gameID, authToken);
-//        HttpRequest request = buildRequest("/game","POST",body,authToken);
-//        HttpResponse<String> response = sendRequest(request);
-//        return handleResponse(response, JoinGameResult.class) ;
-//    }
+    public JoinGameResult joinGame(String authToken, int gameID, String playerColor) throws ResponseException{
+        String body = GSON.toJson(new JoinGameRequest(playerColor, gameID, authToken));
+        HttpRequest request = buildRequest("/game","PUT",body,authToken);
+        HttpResponse<String> response = sendRequest(request);
+        return handleResponse(response, JoinGameResult.class) ;
+    }
 
     private HttpRequest buildRequest(String path, String method, Object body, String authToken) {
         var request = HttpRequest.newBuilder()

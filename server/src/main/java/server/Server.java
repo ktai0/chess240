@@ -35,11 +35,9 @@ public class Server {
         } catch (DataAccessException e){
             throw new RuntimeException("Error", e);
         }
-
         ClearService clearService = new ClearService(userDAO, gameDAO, authDAO);
         UserService userService = new UserService(userDAO, gameDAO, authDAO);
         GameService gameService = new GameService(userDAO, gameDAO, authDAO);
-
         javalin.delete("/db", ctx ->{
             try{
                 clearService.clear();
@@ -62,7 +60,6 @@ public class Server {
                 ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database down")));
             }
         });
-
         javalin.post("/session", ctx -> {
             try {
                 LoginRequest request = GSON.fromJson(ctx.body(), LoginRequest.class);
@@ -76,7 +73,6 @@ public class Server {
                 ctx.status(401).result(GSON.toJson(Map.of("message", "Error: unauthorized")));
             }
         });
-
         javalin.delete("/session", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
@@ -89,7 +85,6 @@ public class Server {
             }
 
         });
-
         javalin.get("/game", ctx -> {
             try {
                 String request = ctx.header("authorization");
@@ -101,7 +96,6 @@ public class Server {
                 ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database down")));
             }
         });
-
         javalin.post("/game", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
@@ -116,7 +110,6 @@ public class Server {
                 ctx.status(500).result(GSON.toJson(Map.of("message", "Error: Database down")));
             }
         });
-
         javalin.put("/game", ctx -> {
             try {
                 String authToken = ctx.header("authorization");
