@@ -40,18 +40,17 @@ public class ServerFacade {
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, LogoutResult.class) ;
     }
-    public ListGameResult listGames(Collection<GameData> games, String authToken) throws ResponseException{
-        String body = GSON.toJson(new ListGamesRequest(authToken));
+    public ListGameResult listGames(String authToken) throws ResponseException{
         HttpRequest request = buildRequest("/game","GET",null, authToken);
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, ListGameResult.class) ;
     }
-//    public CreateGameResult createGame(int gameID, String authToken, String gameName) throws ResponseException {
-//        String body = GSON.toJson(new CreateGameRequest(gameName, authToken));
-//        HttpRequest request = buildRequest("/game","POST",body,authToken);
-//        HttpResponse<String> response = sendRequest(request);
-//        return handleResponse(response, CreateGameResult.class) ;
-//    }
+    public CreateGameResult createGame(int gameID, String authToken, String gameName) throws ResponseException {
+        String body = GSON.toJson(new CreateGameRequest(gameName, authToken));
+        HttpRequest request = buildRequest("/game","POST",body,authToken);
+        HttpResponse<String> response = sendRequest(request);
+        return handleResponse(response, CreateGameResult.class) ;
+    }
 //
 //    public JoinGameResult joinGame(String authToken){
 //        String body = GSON.toJson(new JoinGameRequest(null, gameID, authToken);

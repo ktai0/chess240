@@ -1,12 +1,16 @@
 package client;
 
 import exception.ResponseException;
+import model.GameData;
+import model.result.ListGameResult;
 import model.result.LoginResult;
 import model.result.LogoutResult;
 import model.result.RegisterResult;
 import org.junit.jupiter.api.*;
 import server.Server;
 import server.ServerFacade;
+
+import java.util.Collection;
 
 public class ServerFacadeTests {
     private static Server server;
@@ -80,6 +84,25 @@ public class ServerFacadeTests {
         LoginResult loginResult = facade.login("John", "1234");
         Assertions.assertNotNull(loginResult.authToken());
         Assertions.assertThrows(ResponseException.class, ()-> facade.logout("fake"));
+    }
+
+    @Test
+    public void listGamesSuccess() throws Exception{
+        //create 2 games-> assert
+        RegisterResult user = register();
+        facade.createGame(1, user.authToken(),"game1");
+        facade.createGame(1, user.authToken(),"game2");
+        ListGameResult result = facade.listGames(user.authToken());
+        Assertions.assertEquals(2, result.games().size());
+    }
+
+    @Test
+    public void listGamesFail() throws Exception{
+        //create 2 games-> list with unauth -> assert
+        RegisterResult user = register();
+        facade.createGame(1, user.authToken(),"game1");
+        facade.createGame(1, user.authToken(),"game2");
+        Assertions.assertThrows(ResponseException.class, () ->facade.listGames("fake"));
     }
 
     private RegisterResult register() throws ResponseException{
