@@ -2,9 +2,13 @@ package server;
 
 import com.google.gson.Gson;
 import exception.ResponseException;
+import model.request.ListGamesRequest;
 import model.request.LoginRequest;
+import model.request.LogoutRequest;
 import model.request.RegisterRequest;
+import model.result.ListGameResult;
 import model.result.LoginResult;
+import model.result.LogoutResult;
 import model.result.RegisterResult;
 
 import java.net.URI;
@@ -24,7 +28,7 @@ public class ServerFacade {
     public RegisterResult register(String username, String password, String email) throws ResponseException{
         //turn into json ->build http request -> send -> get response ->manage errors
         String body = GSON.toJson(new RegisterRequest(username, password, email));
-        HttpRequest request = buildRequest("/db","POST",body);
+        HttpRequest request = buildRequest("/user","POST",body);
         HttpResponse<String> response = sendRequest(request);
         return null;
     }
@@ -34,6 +38,19 @@ public class ServerFacade {
         HttpRequest request = buildRequest("/session","POST",body);
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, LoginResult.class) ;
+    }
+
+    public LogoutResult logout(String authToken) throws ResponseException{
+        String body = GSON.toJson(new LogoutRequest(authToken));
+        HttpRequest request = buildRequest("/session","DELETE",body);
+        HttpResponse<String> response = sendRequest(request);
+        return handleResponse(response, LogoutResult.class) ;
+    }
+    public ListGameResult listGames(String authToken) throws ResponseException{
+        String body = GSON.toJson(new ListGamesRequest(authToken));
+        HttpRequest request = buildRequest("/game","GET",body);
+        HttpResponse<String> response = sendRequest(request);
+        return handleResponse(response, ListGameResult.class) ;
     }
 
     private HttpRequest buildRequest(String path, String method, Object body) {
