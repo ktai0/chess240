@@ -2,6 +2,7 @@ package client;
 
 import exception.ResponseException;
 import model.result.LoginResult;
+import model.result.LogoutResult;
 import model.result.RegisterResult;
 import org.junit.jupiter.api.*;
 import server.Server;
@@ -33,10 +34,11 @@ public class ServerFacadeTests {
         Assertions.assertTrue(true);
     }
 
+
     @Test
     public void RegisterSuccess() throws Exception{
         //create - >assert
-        RegisterResult registerResult = facade.register("John", "1234", "john@byu.edu");
+        RegisterResult registerResult = register();
         Assertions.assertEquals("John", registerResult.username());
         Assertions.assertNotNull(registerResult.authToken());
     }
@@ -50,17 +52,38 @@ public class ServerFacadeTests {
     @Test
     public void loginSuccess() throws Exception{
         //create -> login->assert
-        facade.register("John", "1234", "john@byu.edu");
+        register();
         LoginResult result = facade.login("John", "1234");
         Assertions.assertEquals("John", result.username());
         Assertions.assertNotNull(result.authToken());
     }
-
     @Test
     public void loginFail() throws Exception{
         //create -> login with wrong username ->assert
-        facade.register("John", "1234", "john@byu.edu");
+        register();
         Assertions.assertThrows(ResponseException.class, () -> facade.login("Jane", "1234"));
+    }
+
+    @Test
+    public void logoutSuccess() throws Exception{
+        //create -> login->logout ->assert (logout again?)
+        register();
+        LoginResult loginResult = facade.login("John", "1234");
+        Assertions.assertNotNull(loginResult.authToken());
+        Assertions.assertThrows(ResponseException.class, ()-> facade.logout(loginResult.authToken()));
+    }
+
+    @Test
+    public void logoutNull() throws Exception{
+        //create -> login->logout ->assert
+        register();
+        LoginResult loginResult = facade.login("John", "1234");
+        Assertions.assertNotNull(loginResult.authToken());
+        Assertions.assertThrows(ResponseException.class, ()-> facade.logout("fake"));
+    }
+
+    private RegisterResult register() throws ResponseException{
+        return facade.register("John", "1234", "john@byu.edu");
     }
 
 
