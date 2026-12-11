@@ -2,6 +2,7 @@ package client;
 
 import exception.ResponseException;
 import model.result.LoginResult;
+import model.result.RegisterResult;
 import org.junit.jupiter.api.*;
 import server.Server;
 import server.ServerFacade;
@@ -33,6 +34,20 @@ public class ServerFacadeTests {
     }
 
     @Test
+    public void RegisterSuccess() throws Exception{
+        //create - >assert
+        RegisterResult registerResult = facade.register("John", "1234", "john@byu.edu");
+        Assertions.assertEquals("John", registerResult.username());
+        Assertions.assertNotNull(registerResult.authToken());
+    }
+    @Test
+    public void RegisterNull() throws Exception{
+        //create -> assert
+        Assertions.assertThrows(ResponseException.class, () ->
+                facade.register(null, "1234", "john@byu.edu"));
+    }
+
+    @Test
     public void loginSuccess() throws Exception{
         //create -> login->assert
         facade.register("John", "1234", "john@byu.edu");
@@ -47,5 +62,6 @@ public class ServerFacadeTests {
         facade.register("John", "1234", "john@byu.edu");
         Assertions.assertThrows(ResponseException.class, () -> facade.login("Jane", "1234"));
     }
+
 
 }
