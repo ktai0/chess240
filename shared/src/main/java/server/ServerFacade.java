@@ -2,19 +2,15 @@ package server;
 
 import com.google.gson.Gson;
 import exception.ResponseException;
-import model.request.ListGamesRequest;
-import model.request.LoginRequest;
-import model.request.LogoutRequest;
-import model.request.RegisterRequest;
-import model.result.ListGameResult;
-import model.result.LoginResult;
-import model.result.LogoutResult;
-import model.result.RegisterResult;
+import model.GameData;
+import model.request.*;
+import model.result.*;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Collection;
 
 public class ServerFacade {
     private static final Gson GSON = new Gson();
@@ -28,43 +24,57 @@ public class ServerFacade {
     public RegisterResult register(String username, String password, String email) throws ResponseException{
         //turn into json ->build http request -> send -> get response ->manage errors
         String body = GSON.toJson(new RegisterRequest(username, password, email));
-        HttpRequest request = buildRequest("/user","POST",body);
+        HttpRequest request = buildRequest("/user","POST",body, null);
         HttpResponse<String> response = sendRequest(request);
-        return null;
+        return handleResponse(response, RegisterResult.class);
     }
-
     public LoginResult login(String username, String password) throws ResponseException{
         String body = GSON.toJson(new LoginRequest(username, password));
-        HttpRequest request = buildRequest("/session","POST",body);
+        HttpRequest request = buildRequest("/session","POST",body,null);
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, LoginResult.class) ;
     }
-
     public LogoutResult logout(String authToken) throws ResponseException{
         String body = GSON.toJson(new LogoutRequest(authToken));
-        HttpRequest request = buildRequest("/session","DELETE",body);
+        HttpRequest request = buildRequest("/session","DELETE",null, authToken);
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, LogoutResult.class) ;
     }
-    public ListGameResult listGames(String authToken) throws ResponseException{
+    public ListGameResult listGames(Collection<GameData> games, String authToken) throws ResponseException{
         String body = GSON.toJson(new ListGamesRequest(authToken));
-        HttpRequest request = buildRequest("/game","GET",body);
+        HttpRequest request = buildRequest("/game","GET",null, authToken);
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, ListGameResult.class) ;
     }
+//    public CreateGameResult createGame(int gameID, String authToken, String gameName) throws ResponseException {
+//        String body = GSON.toJson(new CreateGameRequest(gameName, authToken));
+//        HttpRequest request = buildRequest("/game","POST",body,authToken);
+//        HttpResponse<String> response = sendRequest(request);
+//        return handleResponse(response, CreateGameResult.class) ;
+//    }
+//
+//    public JoinGameResult joinGame(String authToken){
+//        String body = GSON.toJson(new JoinGameRequest(null, gameID, authToken);
+//        HttpRequest request = buildRequest("/game","POST",body,authToken);
+//        HttpResponse<String> response = sendRequest(request);
+//        return handleResponse(response, JoinGameResult.class) ;
+//    }
 
-    private HttpRequest buildRequest(String path, String method, Object body) {
+    private HttpRequest buildRequest(String path, String method, Object body, String authToken) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))
                 .method(method, buildRequestBody(body));
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
         }
+        if (authToken != null) {
+            request.setHeader("authorization", authToken);
+        }
         return request.build();
     }
     private HttpRequest.BodyPublisher buildRequestBody(Object request) {
         if (request != null) {
-            return HttpRequest.BodyPublishers.ofString(new Gson().toJson(request));
+            return HttpRequest.BodyPublishers.ofString(request.toString());
         } else {
             return HttpRequest.BodyPublishers.noBody();
         }
@@ -96,4 +106,9 @@ public class ServerFacade {
         }
     }
 
+    public void clear() throws ResponseException{
+        HttpRequest request = buildRequest("/db", "DELETE", null, null);
+        HttpResponse<String> response = sendRequest(request);
+        handleResponse(response, null);
+    }
 }
