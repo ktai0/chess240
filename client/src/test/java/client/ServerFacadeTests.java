@@ -1,5 +1,6 @@
 package client;
 
+import exception.ResponseException;
 import model.result.LoginResult;
 import org.junit.jupiter.api.*;
 import server.Server;
@@ -39,4 +40,12 @@ public class ServerFacadeTests {
         Assertions.assertEquals("John", result.username());
         Assertions.assertNotNull(result.authToken());
     }
+
+    @Test
+    public void loginFail() throws Exception{
+        //create -> login with wrong username ->assert
+        facade.register("John", "1234", "john@byu.edu");
+        Assertions.assertThrows(ResponseException.class, () -> facade.login("Jane", "1234"));
+    }
+
 }
