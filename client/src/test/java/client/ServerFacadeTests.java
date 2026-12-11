@@ -1,14 +1,10 @@
 package client;
 
 import exception.ResponseException;
-import model.GameData;
-import model.request.JoinGameRequest;
 import model.result.*;
 import org.junit.jupiter.api.*;
 import server.Server;
-import server.ServerFacade;
-
-import java.util.Collection;
+import clientServer.ServerFacade;
 
 public class ServerFacadeTests {
     private static Server server;
@@ -38,14 +34,14 @@ public class ServerFacadeTests {
 
 
     @Test
-    public void RegisterSuccess() throws Exception{
+    public void registerSuccess() throws Exception{
         //create - >assert
         RegisterResult registerResult = register();
         Assertions.assertEquals("John", registerResult.username());
         Assertions.assertNotNull(registerResult.authToken());
     }
     @Test
-    public void RegisterNull() throws Exception{
+    public void registerNull() throws Exception{
         //create -> assert
         Assertions.assertThrows(ResponseException.class, () ->
                 facade.register(null, "1234", "john@byu.edu"));
@@ -72,6 +68,7 @@ public class ServerFacadeTests {
         register();
         LoginResult loginResult = facade.login("John", "1234");
         Assertions.assertNotNull(loginResult.authToken());
+        facade.logout(loginResult.authToken());
         Assertions.assertThrows(ResponseException.class, ()-> facade.logout(loginResult.authToken()));
     }
 
@@ -104,7 +101,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CreateGamesSuccess() throws Exception{
+    public void createGamesSuccess() throws Exception{
         //create game -> assert
         RegisterResult user = register();
         CreateGameResult result = facade.createGame(1, user.authToken(),"game1");
@@ -113,14 +110,14 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CreateGamesNull() throws Exception{
+    public void createGamesNull() throws Exception{
         //assert while creating a game with null
         RegisterResult user = register();
         Assertions.assertThrows(ResponseException.class, () -> facade.createGame(0, user.authToken(), null));
     }
 
     @Test
-    public void CreateGamesUnauth() throws Exception{
+    public void createGamesUnauth() throws Exception{
         //assert while creating a game with null
         Assertions.assertThrows(ResponseException.class, () -> facade.createGame(0, "fake", "game1"));
     }

@@ -24,7 +24,6 @@ public class Server {
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
-
         UserDAO userDAO;
         GameDAO gameDAO;
         AuthDAO authDAO;
@@ -38,6 +37,10 @@ public class Server {
         ClearService clearService = new ClearService(userDAO, gameDAO, authDAO);
         UserService userService = new UserService(userDAO, gameDAO, authDAO);
         GameService gameService = new GameService(userDAO, gameDAO, authDAO);
+        setUpAPI(clearService, userService, gameService);
+    }
+
+    private void setUpAPI(ClearService clearService, UserService userService, GameService gameService) {
         javalin.delete("/db", ctx ->{
             try{
                 clearService.clear();
@@ -132,7 +135,6 @@ public class Server {
         javalin.start(desiredPort);
         return javalin.port();
     }
-
     public void stop() {
         javalin.stop();
     }
