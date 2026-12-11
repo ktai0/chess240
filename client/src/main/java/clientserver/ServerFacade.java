@@ -1,8 +1,7 @@
-package clientServer;
+package clientserver;
 
 import com.google.gson.Gson;
 import exception.ResponseException;
-import model.GameData;
 import model.request.*;
 import model.result.*;
 
@@ -10,7 +9,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Collection;
 
 public class ServerFacade {
     private static final Gson GSON = new Gson();

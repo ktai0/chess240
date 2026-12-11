@@ -4,7 +4,7 @@ import exception.ResponseException;
 import model.result.*;
 import org.junit.jupiter.api.*;
 import server.Server;
-import clientServer.ServerFacade;
+import clientserver.ServerFacade;
 
 public class ServerFacadeTests {
     private static Server server;
