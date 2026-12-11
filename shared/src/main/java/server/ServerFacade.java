@@ -51,7 +51,7 @@ public class ServerFacade {
         HttpResponse<String> response = sendRequest(request);
         return handleResponse(response, CreateGameResult.class) ;
     }
-//
+
 //    public JoinGameResult joinGame(String authToken){
 //        String body = GSON.toJson(new JoinGameRequest(null, gameID, authToken);
 //        HttpRequest request = buildRequest("/game","POST",body,authToken);
